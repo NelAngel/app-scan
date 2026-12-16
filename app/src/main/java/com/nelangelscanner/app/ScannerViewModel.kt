@@ -94,13 +94,14 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
 
     // ---------- Captura e importación ----------
 
-    private suspend fun createPage(bitmap: Bitmap, detect: Boolean): ScanPage {
+    private suspend fun createPage(bitmap: Bitmap, detect: Boolean, guide: List<Corner>? = null): ScanPage {
         val limited = ImageOps.limit(bitmap, SOURCE_MAX_DIM)
         val id = UUID.randomUUID().toString()
         val file = File(sessionDir, "$id.jpg")
         ImageOps.saveJpeg(limited, file, 92)
         val corners = when {
             mode == ScanMode.IMAGES -> ImageOps.FULL_CORNERS
+            guide != null -> ImageOps.snapToGuide(ImageOps.detectCorners(limited), guide)
             detect -> ImageOps.detectCorners(limited) ?: ImageOps.DEFAULT_CORNERS
             else -> ImageOps.DEFAULT_CORNERS
         }
@@ -110,11 +111,11 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /** Llamado desde CameraX: [bitmap] llega sin rotar; [rotationDegrees] lo endereza. */
-    fun addCapture(bitmap: Bitmap, rotationDegrees: Int) {
+    fun addCapture(bitmap: Bitmap, rotationDegrees: Int, guide: List<Corner>? = null) {
         viewModelScope.launch(Dispatchers.Default) {
             val upright = ImageOps.rotate(bitmap, rotationDegrees)
             if (upright !== bitmap) bitmap.recycle()
-            val page = createPage(upright, detect = true)
+            val page = createPage(upright, detect = true, guide = guide)
             withContext(Dispatchers.Main) {
                 if (mode == ScanMode.ID_CARD && pages.size >= 2) {
                     page.file.delete()

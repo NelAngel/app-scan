@@ -5,18 +5,20 @@ Aplicación Android nativa para escanear documentos y DNI y convertir imágenes 
 
 ## Funciones
 
-- **Escáner de documentos** con CameraX: detección de bordes **en vivo** sobre la vista previa,
-  captura manual o **automática** (cuando el documento se mantiene estable), linterna y varias páginas.
+- **Escáner de documentos** con CameraX: detección de bordes **en vivo** (bordes + Hough, funciona con poco
+  contraste, sombras y texto), contorno suavizado, captura manual o **automática**, linterna, flash y vibración.
 - **Recorte manual** con cuatro esquinas arrastrables y corrección de **perspectiva**.
-- **Filtros**: Original, Mejorado (elimina sombras e ilumina el fondo), Grises y Blanco y negro (adaptativo). Rotación a 90°.
-- **Escanear DNI**: anverso y reverso con proporción real de tarjeta (85,6 × 54 mm), ambos en **una sola hoja A4**.
+- **8 filtros** con miniatura real: Original, Mejorado, Mágico, Texto, Grises, Fotocopia, B/N y Vivo; más
+  **brillo y contraste** manuales y rotación. En el recorte, lupa al arrastrar y zona exterior oscurecida.
+- **Escanear DNI** con **recuadro guía**: el marco se pone verde cuando la tarjeta encaja y, si no se detectan los
+  bordes, se recorta por el recuadro. Proporción real (85,6 × 54 mm), ambas caras en **una sola hoja A4**.
 - **Imágenes a PDF**: selecciona varias fotos de la galería, reordénalas, recórtalas y genera un PDF.
 - **Mis documentos**: miniaturas, abrir, compartir, renombrar, eliminar y guardar en `Descargas/NELANGEL Scanner`.
 
 ## Tecnologías
 
 Kotlin · Jetpack Compose (Material 3) · CameraX · `PdfDocument`/`PdfRenderer` nativos · FileProvider · GitHub Actions.
-La detección de bordes (umbral de Otsu + componentes conexas + puntos extremos) está escrita en Kotlin puro,
+La detección de bordes (Sobel + transformada de Hough + puntuación de cuadriláteros; respaldo por umbral de Otsu) está escrita en Kotlin puro,
 sin OpenCV ni servicios de Google, y tiene pruebas unitarias.
 
 ## Estructura

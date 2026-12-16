@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PointF
@@ -26,14 +28,20 @@ object ImageOps {
     val FULL_CORNERS = listOf(Corner(0f, 0f), Corner(1f, 0f), Corner(1f, 1f), Corner(0f, 1f))
     val DEFAULT_CORNERS = listOf(Corner(0.07f, 0.07f), Corner(0.93f, 0.07f), Corner(0.93f, 0.93f), Corner(0.07f, 0.93f))
 
+    /**
+     * Recuadro guía del DNI sobre la vista previa 3:4 (coordenadas normalizadas):
+     * tarjeta apaisada centrada que ocupa el 88 % del ancho.
+     */
+    val ID_GUIDE = listOf(Corner(0.06f, 0.292f), Corner(0.94f, 0.292f), Corner(0.94f, 0.708f), Corner(0.06f, 0.708f))
+
     private const val DETECT_SIZE = 320
 
     // ---------- Detección ----------
 
     /** Devuelve las esquinas detectadas (TL, TR, BR, BL) o null si no hay un documento claro. */
-    fun detectCorners(bitmap: Bitmap): List<Corner>? {
+    fun detectCorners(bitmap: Bitmap, detectSize: Int = DETECT_SIZE): List<Corner>? {
         val longest = max(bitmap.width, bitmap.height)
-        val scale = min(1f, DETECT_SIZE.toFloat() / longest)
+        val scale = min(1f, detectSize.toFloat() / longest)
         val w = max(16, (bitmap.width * scale).roundToInt())
         val h = max(16, (bitmap.height * scale).roundToInt())
         val small = Bitmap.createScaledBitmap(bitmap, w, h, true)
@@ -46,6 +54,25 @@ object ImageOps {
 
     private fun luma(c: Int): Int =
         (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000
+
+    /** ¿El cuadrilátero detectado coincide con el recuadro guía (centro y tamaño parecidos)? */
+    fun matchesGuide(detected: List<Corner>, guide: List<Corner>): Boolean {
+        if (detected.size != 4 || guide.size != 4) return false
+        val dc = centroid(detected)
+        val gc = centroid(guide)
+        val dist = hypot(dc.x - gc.x, dc.y - gc.y)
+        val ratio = area(detected) / area(guide)
+        return dist < 0.12f && ratio in 0.55f..1.7f
+    }
+
+    /** Usa lo detectado si encaja con la guía; si no, el propio recuadro guía. */
+    fun snapToGuide(detected: List<Corner>?, guide: List<Corner>): List<Corner> =
+        if (detected != null && matchesGuide(detected, guide)) detected else guide
+
+    private fun centroid(c: List<Corner>) = Corner(c.sumOf { it.x.toDouble() }.toFloat() / c.size, c.sumOf { it.y.toDouble() }.toFloat() / c.size)
+
+    private fun area(c: List<Corner>): Float =
+        QuadFinder.polygonArea(FloatArray(4) { c[it].x }, FloatArray(4) { c[it].y })
 
     // ---------- Perspectiva ----------
 
@@ -85,8 +112,115 @@ object ImageOps {
     fun applyFilter(src: Bitmap, filter: PageFilter): Bitmap = when (filter) {
         PageFilter.ORIGINAL -> src
         PageFilter.AUTO -> flatten(src, grayscale = false)
+        PageFilter.MAGIC -> step(step(flatten(src, grayscale = false)) { sharpen(it, 0.7f) }) { colorAdjust(it, 1.25f, 1.05f, 0f) }
+        PageFilter.DOCUMENT -> step(flatten(src, grayscale = true)) { levels(it, 45, 228) }
         PageFilter.GRAYSCALE -> flatten(src, grayscale = true)
+        PageFilter.PHOTOCOPY -> photocopy(src)
         PageFilter.BLACK_WHITE -> adaptiveThreshold(src)
+        PageFilter.VIVID -> colorAdjust(src, 1.45f, 1.12f, 0f)
+    }
+
+    private inline fun step(prev: Bitmap, f: (Bitmap) -> Bitmap): Bitmap {
+        val out = f(prev)
+        if (out !== prev) prev.recycle()
+        return out
+    }
+
+    /** Brillo y contraste manuales (-50..50). */
+    fun adjust(src: Bitmap, brightness: Int, contrast: Int): Bitmap =
+        colorAdjust(src, 1f, 1f + contrast / 100f, brightness * 1.7f)
+
+    private fun colorAdjust(src: Bitmap, saturation: Float, contrast: Float, brightness: Float): Bitmap {
+        val cm = ColorMatrix()
+        cm.setSaturation(saturation)
+        val t = (0.5f - 0.5f * contrast) * 255f + brightness
+        cm.postConcat(
+            ColorMatrix(
+                floatArrayOf(
+                    contrast, 0f, 0f, 0f, t,
+                    0f, contrast, 0f, 0f, t,
+                    0f, 0f, contrast, 0f, t,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+        )
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        paint.colorFilter = ColorMatrixColorFilter(cm)
+        Canvas(out).drawBitmap(src, 0f, 0f, paint)
+        return out
+    }
+
+    /** Ajuste de niveles: [black] pasa a 0 y [white] a 255. */
+    private fun levels(src: Bitmap, black: Int, white: Int): Bitmap {
+        val w = src.width
+        val h = src.height
+        val lut = IntArray(256) { ((it - black) * 255f / (white - black)).roundToInt().coerceIn(0, 255) }
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        for (i in px.indices) {
+            val c = px[i]
+            px[i] = Color.rgb(lut[Color.red(c)], lut[Color.green(c)], lut[Color.blue(c)])
+        }
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(px, 0, w, 0, 0, w, h)
+        return out
+    }
+
+    /** Nitidez 3x3: realza el contorno del texto. */
+    private fun sharpen(src: Bitmap, amount: Float): Bitmap {
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val out = IntArray(w * h)
+        for (y in 0 until h) {
+            val yu = if (y > 0) y - 1 else y
+            val yd = if (y < h - 1) y + 1 else y
+            for (x in 0 until w) {
+                val xl = if (x > 0) x - 1 else x
+                val xr = if (x < w - 1) x + 1 else x
+                val c = px[y * w + x]
+                val l = px[y * w + xl]
+                val r = px[y * w + xr]
+                val u = px[yu * w + x]
+                val d = px[yd * w + x]
+                out[y * w + x] = Color.rgb(
+                    sharpCh(Color.red(c), Color.red(l) + Color.red(r) + Color.red(u) + Color.red(d), amount),
+                    sharpCh(Color.green(c), Color.green(l) + Color.green(r) + Color.green(u) + Color.green(d), amount),
+                    sharpCh(Color.blue(c), Color.blue(l) + Color.blue(r) + Color.blue(u) + Color.blue(d), amount)
+                )
+            }
+        }
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bmp.setPixels(out, 0, w, 0, 0, w, h)
+        return bmp
+    }
+
+    private fun sharpCh(c: Int, sum4: Int, amount: Float): Int =
+        (c + amount * (4 * c - sum4)).roundToInt().coerceIn(0, 255)
+
+    /** Efecto fotocopia: umbral suave, conserva los tonos intermedios del texto. */
+    private fun photocopy(src: Bitmap): Bitmap {
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val gray = IntArray(w * h) { luma(px[it]) }
+        val integral = integral(gray, w, h)
+        val r = max(8, max(w, h) / 24)
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                val i = y * w + x
+                val mean = max(1, windowMean(integral, w, h, x, y, r))
+                val v = ((gray[i].toFloat() / mean - 0.72f) / (0.98f - 0.72f)).coerceIn(0f, 1f)
+                val g = (v * v * (3f - 2f * v) * 255f).roundToInt()
+                px[i] = Color.rgb(g, g, g)
+            }
+        }
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        out.setPixels(px, 0, w, 0, 0, w, h)
+        return out
     }
 
     /** Corrige iluminación y sombras dividiendo por el fondo local estimado (efecto "escáner"). */
@@ -175,14 +309,20 @@ object ImageOps {
         return Bitmap.createBitmap(src, 0, 0, src.width, src.height, m, true)
     }
 
-    /** Recorte + filtro + rotación. No modifica [src]. */
+    /** Recorte + filtro + ajustes + rotación. No modifica [src]. */
     fun render(src: Bitmap, page: ScanPage, maxDim: Int, aspect: Float?): Bitmap {
-        val warped = warp(src, page.corners, maxDim, aspect)
-        val filtered = applyFilter(warped, page.filter)
-        if (filtered !== warped) warped.recycle()
-        val rotated = rotate(filtered, page.rotation)
-        if (rotated !== filtered) filtered.recycle()
-        return rotated
+        var current = warp(src, page.corners, maxDim, aspect)
+        current = replace(current, applyFilter(current, page.filter))
+        if (page.brightness != 0 || page.contrast != 0) {
+            current = replace(current, adjust(current, page.brightness, page.contrast))
+        }
+        current = replace(current, rotate(current, page.rotation))
+        return current
+    }
+
+    private fun replace(old: Bitmap, new: Bitmap): Bitmap {
+        if (new !== old) old.recycle()
+        return new
     }
 
     // ---------- Entrada / salida ----------

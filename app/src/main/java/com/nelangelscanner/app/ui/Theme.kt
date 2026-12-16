@@ -12,6 +12,7 @@ object Palette {
     val Orange = Color(0xFFFF9500)
     val Muted = Color(0xFF9AA1AC)
     val Danger = Color(0xFFFF5A5F)
+    val Success = Color(0xFF34C759)
 }
 
 @Composable
