@@ -8,12 +8,12 @@
         android:fillColor="#FFFFFFFF"
         android:pathData="M42,40H66V68H42Z" />
     <path
-        android:strokeColor="#FF17191D"
+        android:strokeColor="#FF0A1020"
         android:strokeWidth="2"
         android:pathData="M46,48H62M46,54H62M46,60H56" />
     <!-- Esquinas de escaneo -->
     <path
-        android:strokeColor="#FFFF9500"
+        android:strokeColor="#FF5B9BFF"
         android:strokeWidth="4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

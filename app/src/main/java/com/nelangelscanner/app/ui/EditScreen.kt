@@ -92,7 +92,7 @@ fun EditScreen(vm: ScannerViewModel) {
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(title = "Página ${index + 1}", onBack = { vm.go(Screen.REVIEW) }) {
             TextButton(onClick = { vm.go(Screen.REVIEW) }) {
-                Text("Listo", color = Palette.Orange, fontWeight = FontWeight.Bold)
+                Text("Listo", color = Palette.Accent, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -101,7 +101,7 @@ fun EditScreen(vm: ScannerViewModel) {
             contentAlignment = Alignment.Center
         ) {
             if (src == null) {
-                CircularProgressIndicator(color = Palette.Orange)
+                CircularProgressIndicator(color = Palette.Accent)
             } else if (tab == 0) {
                 val image = remember(src) { src.asImageBitmap() }
                 CropEditor(
@@ -162,8 +162,8 @@ private fun AdjustTools(page: ScanPage, onChange: ((ScanPage) -> ScanPage) -> Un
     var brightness by remember(page.id, page.brightness) { mutableFloatStateOf(page.brightness.toFloat()) }
     var contrast by remember(page.id, page.contrast) { mutableFloatStateOf(page.contrast.toFloat()) }
     val colors = SliderDefaults.colors(
-        thumbColor = Palette.Orange,
-        activeTrackColor = Palette.Orange,
+        thumbColor = Palette.Accent,
+        activeTrackColor = Palette.Accent,
         inactiveTrackColor = Palette.PanelHigh
     )
     Column {
@@ -183,7 +183,7 @@ private fun AdjustTools(page: ScanPage, onChange: ((ScanPage) -> ScanPage) -> Un
             Box(modifier = Modifier.weight(1f))
             Text(
                 "Restablecer",
-                color = Palette.Orange,
+                color = Palette.Accent,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -249,7 +249,7 @@ private fun FilterStrip(src: Bitmap, page: ScanPage, aspect: Float?, onSelect: (
                         .background(Palette.Ink)
                         .border(
                             width = if (selected) 2.5.dp else 1.dp,
-                            color = if (selected) Palette.Orange else Palette.PanelHigh,
+                            color = if (selected) Palette.Accent else Palette.PanelHigh,
                             shape = RoundedCornerShape(10.dp)
                         ),
                     contentAlignment = Alignment.Center
@@ -263,12 +263,12 @@ private fun FilterStrip(src: Bitmap, page: ScanPage, aspect: Float?, onSelect: (
                             modifier = Modifier.fillMaxSize().padding(4.dp)
                         )
                     } else {
-                        CircularProgressIndicator(color = Palette.Orange, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(color = Palette.Accent, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     }
                 }
                 Text(
                     f.label,
-                    color = if (selected) Palette.Orange else Palette.Muted,
+                    color = if (selected) Palette.Accent else Palette.Muted,
                     fontSize = 11.sp,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier.padding(top = 5.dp)
@@ -287,7 +287,7 @@ private fun ResultPreview(src: Bitmap, page: ScanPage, aspect: Float?) {
     }
     val image = result
     if (image == null) {
-        CircularProgressIndicator(color = Palette.Orange)
+        CircularProgressIndicator(color = Palette.Accent)
     } else {
         Image(bitmap = image, contentDescription = "Resultado", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
     }
@@ -355,11 +355,11 @@ private fun CropEditor(
                 // Oscurece lo que quedará fuera del recorte.
                 val frame = Path().apply { addRect(Rect(ox, oy, ox + dw, oy + dh)) }
                 drawPath(Path.combine(PathOperation.Difference, frame, quad), Color.Black.copy(alpha = 0.45f))
-                drawPath(quad, Palette.Orange, style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round))
+                drawPath(quad, Palette.Accent, style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round))
                 pts.forEachIndexed { i, p ->
                     val active = i == activeIdx
                     drawCircle(Color.White, if (active) handleRadius * 1.25f else handleRadius, p)
-                    drawCircle(Palette.Orange, if (active) handleRadius * 1.25f else handleRadius, p, style = Stroke(width = 3.dp.toPx()))
+                    drawCircle(Palette.Accent, if (active) handleRadius * 1.25f else handleRadius, p, style = Stroke(width = 3.dp.toPx()))
                 }
 
                 // Lupa: muestra ampliada la zona bajo el dedo.
@@ -385,8 +385,8 @@ private fun CropEditor(
                         }
                     }
                     drawCircle(Color.White, radius, Offset(lx, ly), style = Stroke(width = 3.dp.toPx()))
-                    drawLine(Palette.Orange, Offset(lx - 10.dp.toPx(), ly), Offset(lx + 10.dp.toPx(), ly), strokeWidth = 1.5.dp.toPx())
-                    drawLine(Palette.Orange, Offset(lx, ly - 10.dp.toPx()), Offset(lx, ly + 10.dp.toPx()), strokeWidth = 1.5.dp.toPx())
+                    drawLine(Palette.Accent, Offset(lx - 10.dp.toPx(), ly), Offset(lx + 10.dp.toPx(), ly), strokeWidth = 1.5.dp.toPx())
+                    drawLine(Palette.Accent, Offset(lx, ly - 10.dp.toPx()), Offset(lx, ly + 10.dp.toPx()), strokeWidth = 1.5.dp.toPx())
                 }
             }
         }

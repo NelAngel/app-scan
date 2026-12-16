@@ -130,7 +130,7 @@ fun ReviewScreen(vm: ScannerViewModel, onAddMore: () -> Unit) {
             },
             confirmButton = {
                 TextButton(onClick = { showSave = false; vm.savePdf(name) }) {
-                    Text("Guardar", color = Palette.Orange, fontWeight = FontWeight.Bold)
+                    Text("Guardar", color = Palette.Accent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = { TextButton(onClick = { showSave = false }) { Text("Cancelar", color = Palette.Muted) } }
@@ -182,7 +182,7 @@ private fun PageCard(
         ) {
             val image = thumb
             if (image == null) {
-                CircularProgressIndicator(color = Palette.Orange, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
+                CircularProgressIndicator(color = Palette.Accent, modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
             } else {
                 Image(bitmap = image, contentDescription = "Página $label", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(6.dp))
             }
@@ -195,7 +195,7 @@ private fun PageCard(
                     .align(Alignment.TopStart)
                     .padding(8.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Palette.Orange)
+                    .background(Palette.Accent)
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }

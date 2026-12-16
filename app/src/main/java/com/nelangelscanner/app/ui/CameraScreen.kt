@@ -340,7 +340,7 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                 Icon(
                     Icons.Default.AutoAwesome,
                     contentDescription = "Captura automática",
-                    tint = if (auto) Palette.Orange else Color.White
+                    tint = if (auto) Palette.Accent else Color.White
                 )
             }
             if (camera?.cameraInfo?.hasFlashUnit() == true) {
@@ -348,7 +348,7 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                     Icon(
                         if (torch) Icons.Default.FlashOn else Icons.Default.FlashOff,
                         contentDescription = "Linterna",
-                        tint = if (torch) Palette.Orange else Color.White
+                        tint = if (torch) Palette.Accent else Color.White
                     )
                 }
             }
@@ -362,7 +362,7 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                 AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val corners = live
-                    val frame = if (matched) Palette.Success else Palette.Orange
+                    val frame = if (matched) Palette.Success else Palette.Accent
                     if (isId) {
                         val g = ImageOps.ID_GUIDE
                         val l = g[0].x * size.width
@@ -376,11 +376,8 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                         drawPath(Path.combine(PathOperation.Difference, outer, inner), Color.Black.copy(alpha = 0.55f))
                         drawPath(inner, frame.copy(alpha = if (matched) 0.18f else 0.06f))
                         drawBrackets(l, t, r, b, frame, 30.dp.toPx(), 4.dp.toPx())
-                        if (corners != null && corners.size == 4 && !matched) {
-                            drawQuad(corners, Color.White.copy(alpha = 0.85f), 2.dp.toPx(), 0f)
-                        }
                     } else if (corners != null && corners.size == 4) {
-                        drawQuad(corners, Palette.Orange, 3.dp.toPx(), 6.dp.toPx())
+                        drawQuad(corners, Palette.Accent, 3.dp.toPx(), 6.dp.toPx())
                     } else {
                         drawBrackets(
                             size.width * 0.08f, size.height * 0.08f, size.width * 0.92f, size.height * 0.92f,
@@ -405,7 +402,10 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Palette.Panel, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -421,7 +421,7 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                     .border(4.dp, Color.White, CircleShape)
                     .padding(7.dp)
                     .clip(CircleShape)
-                    .background(if (capturing) Palette.Muted else Palette.Orange)
+                    .background(if (capturing) Palette.Muted else Palette.Accent)
                     .clickable(enabled = !capturing) { takePhoto() },
                 contentAlignment = Alignment.Center
             ) {
@@ -436,7 +436,7 @@ private fun CameraContent(vm: ScannerViewModel, onOpenGallery: () -> Unit) {
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Palette.Orange)
+                            .background(Palette.Accent)
                             .clickable { vm.go(Screen.REVIEW) }
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     )

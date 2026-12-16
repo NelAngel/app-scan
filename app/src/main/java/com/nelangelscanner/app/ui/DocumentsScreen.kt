@@ -112,7 +112,7 @@ fun DocumentsScreen(vm: ScannerViewModel) {
             text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = { vm.renameDocument(doc, name); renameTarget = null }) {
-                    Text("Guardar", color = Palette.Orange, fontWeight = FontWeight.Bold)
+                    Text("Guardar", color = Palette.Accent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Cancelar", color = Palette.Muted) } }
@@ -180,7 +180,7 @@ private fun DocRow(
             )
         }
         IconButton(onClick = onShare) {
-            Icon(Icons.Default.Share, contentDescription = "Compartir", tint = Palette.Orange)
+            Icon(Icons.Default.Share, contentDescription = "Compartir", tint = Palette.Accent)
         }
         Box {
             IconButton(onClick = { menu = true }) {

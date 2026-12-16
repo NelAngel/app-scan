@@ -106,7 +106,7 @@ private fun ScannerApp(vm: ScannerViewModel = viewModel()) {
                         .clickable(enabled = true, onClick = {}),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = Palette.Orange)
+                    CircularProgressIndicator(color = Palette.Accent)
                 }
             }
         }
@@ -123,7 +123,7 @@ private fun ScannerApp(vm: ScannerViewModel = viewModel()) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { vm.confirmDiscard = false }) { Text("Seguir editando", color = Palette.Orange) }
+                TextButton(onClick = { vm.confirmDiscard = false }) { Text("Seguir editando", color = Palette.Accent) }
             }
         )
     }

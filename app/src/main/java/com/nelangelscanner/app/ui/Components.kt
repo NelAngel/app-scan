@@ -87,7 +87,7 @@ fun AppButton(
             modifier = modifier.height(52.dp),
             enabled = enabled,
             shape = shape,
-            colors = ButtonDefaults.buttonColors(containerColor = Palette.Orange, contentColor = Palette.Ink),
+            colors = ButtonDefaults.buttonColors(containerColor = Palette.Accent, contentColor = Palette.Ink),
             content = content
         )
     } else {
@@ -96,8 +96,8 @@ fun AppButton(
             modifier = modifier.height(52.dp),
             enabled = enabled,
             shape = shape,
-            border = BorderStroke(1.dp, Palette.Orange.copy(alpha = 0.6f)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.Orange),
+            border = BorderStroke(1.dp, Palette.Accent.copy(alpha = 0.6f)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.Accent),
             content = content
         )
     }
@@ -112,7 +112,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
         fontWeight = FontWeight.SemiBold,
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) Palette.Orange else Palette.Panel)
+            .background(if (selected) Palette.Accent else Palette.Panel)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     )
