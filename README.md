@@ -1,4 +1,4 @@
-# NELANGEL Scanner
+# SERVICIOS DIGITALES LYGANE
 
 Aplicación Android nativa para escanear documentos y DNI y convertir imágenes a PDF.
 **Todo el procesamiento es local**: la app no declara permiso de Internet.
@@ -13,7 +13,7 @@ Aplicación Android nativa para escanear documentos y DNI y convertir imágenes 
 - **Escanear DNI** con **recuadro guía**: el marco se pone verde cuando la tarjeta encaja y, si no se detectan los
   bordes, se recorta por el recuadro. Proporción real (85,6 × 54 mm), ambas caras en **una sola hoja A4**.
 - **Imágenes a PDF**: selecciona varias fotos de la galería, reordénalas, recórtalas y genera un PDF.
-- **Mis documentos**: miniaturas, abrir, compartir, renombrar, eliminar y guardar en `Descargas/NELANGEL Scanner`.
+- **Mis documentos**: miniaturas, abrir, compartir, renombrar, eliminar y guardar en `Descargas/SERVICIOS DIGITALES LYGANE`.
 
 ## Tecnologías
 
@@ -39,7 +39,7 @@ app/src/main/java/com/nelangelscanner/app/
 
 1. Sube todos los archivos y carpetas de este proyecto a la rama `main`.
 2. Abre la pestaña **Actions** → **Build Android APK** → **Run workflow** (también se lanza solo al hacer push).
-3. Al terminar, descarga el artefacto `NELANGELScanner-debug` y descomprime `app-debug.apk`.
+3. Al terminar, descarga el artefacto `ServiciosDigitalesLygane-debug` y descomprime `app-debug.apk`.
 
 El workflow sube el APK antes de ejecutar las pruebas unitarias, y publica el informe de pruebas como artefacto.
 

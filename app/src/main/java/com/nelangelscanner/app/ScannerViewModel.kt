@@ -260,7 +260,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
     fun exportDocument(doc: StoredDoc) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) { store.exportToDownloads(doc.file) }
-            message = if (ok) "Guardado en Descargas/NELANGEL Scanner" else "No se pudo guardar en Descargas"
+            message = if (ok) "Guardado en Descargas/SERVICIOS DIGITALES LYGANE" else "No se pudo guardar en Descargas"
         }
     }
 

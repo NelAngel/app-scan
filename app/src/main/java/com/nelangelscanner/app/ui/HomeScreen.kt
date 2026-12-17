@@ -61,7 +61,7 @@ fun HomeScreen(
                 Icon(Icons.Default.DocumentScanner, contentDescription = null, tint = Palette.Ink, modifier = Modifier.size(26.dp))
             }
             Column {
-                Text("NELANGEL Scanner", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("SERVICIOS DIGITALES LYGANE", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("Digitaliza sin conexión", color = Palette.Muted, fontSize = 12.sp)
             }
         }
