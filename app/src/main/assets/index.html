@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SD LYGANE SCAM</title>
+<meta name="claude:search" content="Editor de PDF para el celular. Permite ordenar, girar, eliminar y extraer páginas, unir archivos y convertir entre PDF y Word. Muestra las páginas como miniaturas sobre una mesa de trabajo.">
+<style>
+:root{--bg:#e8edf2;--card:#fff;--ink:#17283d;--mut:#56677c;--acc:#c5283d;--line:#c5cfda;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101823;--card:#1b2737;--ink:#e8eef6;--mut:#9fb0c5;--acc:#e8566a;--line:#33445b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101823;--card:#1b2737;--ink:#e8eef6;--mut:#9fb0c5;--acc:#e8566a;--line:#33445b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px 14px 170px}
+h1{font-size:28px;margin:0}p{color:var(--mut);margin:6px 0 14px}
+button,label.b{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 12px;text-align:center;cursor:pointer}
+.p{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+button:disabled{opacity:.4}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+label:focus-within,button:focus-visible{outline:3px solid var(--acc)}
+#st{min-height:22px;font-weight:600;color:var(--ink)}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.pg{background:var(--card);border:3px solid transparent;border-radius:8px;padding:6px}
+.pg.s{border-color:var(--acc)}
+.doc{color:#fff;font-size:12px;font-weight:600;border-radius:4px;padding:3px 6px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th{height:170px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.th img{max-width:100%;max-height:100%;border:1px solid var(--line)}
+.n{text-align:center;font-size:14px;margin:4px 0}
+.c{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.c button{padding:8px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+footer .row{max-width:720px;margin:auto;grid-template-columns:repeat(3,1fr)}footer button{font-size:14px}
+</style></head><body>
+<main>
+<h1>SD LYGANE SCAM</h1>
+<p>Herramientas PDF: ordena, elimina y extrae páginas, o convierte entre PDF y Word. Tus archivos se procesan en tu teléfono.</p>
+<div class="row">
+<label class="b p"><span id="lp">Abrir PDF</span><input type="file" id="fp" accept="application/pdf,.pdf" multiple></label>
+<label class="b">Word a PDF<input type="file" id="fw" accept=".docx"></label>
+<label class="b">PowerPoint a PDF<input type="file" id="fs" accept=".pptx"></label>
+</div>
+<p id="st" role="status">Abre uno o varios PDF para empezar.</p>
+<div id="g"></div>
+</main>
+<footer><div class="row">
+<button id="save" class="p" disabled>Guardar PDF</button>
+<button id="cut" disabled>Extraer marcadas</button>
+<button id="split" disabled>Dividir PDF</button>
+<button id="zipit" disabled>Comprimir PDF</button>
+<button id="word" disabled>PDF a Word</button>
+<button id="ppt" disabled>PDF a PowerPoint</button>
+</div></footer>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script src="lib/docx.umd.js"></script>
+<script src="lib/mammoth.browser.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pptxgen.bundle.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let pages=[],busy=false,nd=0;
+const COL=['#1d5fbf','#1b7a45','#7b3fb5','#a85400','#00707a','#a3286e'];
+const say=t=>$('st').textContent=t;
+let saved;
+window.onSaved=ok=>saved(ok);
+async function save(name,blob){
+  const data=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob);});
+  AndroidBridge.begin();
+  for(let i=0;i<data.length;i+=400000)AndroidBridge.append(data.slice(i,i+400000));
+  const ok=await new Promise(r=>{saved=r;AndroidBridge.finish(name,blob.type);});
+  say(ok?'Archivo guardado: '+name:'No se guardó el archivo.');
+}
+async function run(msg,fn){
+  if(busy)return;busy=true;say(msg);
+  try{await fn();}catch(e){say('No se pudo completar. Revisa que el archivo no tenga contraseña ni esté dañado, y vuelve a intentar.');}
+  busy=false;buttons();
+}
+function buttons(){
+  $('lp').textContent=pages.length?'Agregar otro PDF':'Abrir PDF';
+  $('save').disabled=$('word').disabled=$('zipit').disabled=$('ppt').disabled=!pages.length;
+  $('split').disabled=pages.length<2;
+  $('cut').disabled=!pages.some(p=>p.sel);
+}
+function draw(){
+  $('g').textContent='';
+  pages.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='pg'+(p.sel?' s':'');
+    d.innerHTML='<div class="th"><img alt=""></div><div class="n"></div><div class="c"><button aria-label="Mover antes">◀</button><button aria-label="Mover después">▶</button><button aria-label="Girar">⟳</button><button aria-label="Eliminar">✕</button></div>';
+    const tag=document.createElement('div');tag.className='doc';tag.textContent=p.name;tag.title=p.name;tag.style.background=p.color;d.prepend(tag);
+    if(!p.sel)d.style.borderColor=p.color;
+    const img=d.querySelector('img');img.src=p.img;img.style.transform='rotate('+p.rot+'deg)'+(p.rot%180?' scale(.75)':'');
+    d.querySelector('.n').textContent='Página '+(i+1)+(p.sel?' ✓':'');
+    d.querySelector('.th').onclick=()=>{p.sel=!p.sel;draw();};
+    const move=j=>{if(j<0||j>=pages.length)return;[pages[i],pages[j]]=[pages[j],pages[i]];draw();};
+    const b=d.querySelectorAll('button');
+    b[0].onclick=()=>move(i-1);b[1].onclick=()=>move(i+1);
+    b[2].onclick=()=>{p.rot=(p.rot+90)%360;draw();};
+    b[3].onclick=()=>{pages.splice(i,1);draw();say('Página eliminada. El original no cambia.');};
+    $('g').appendChild(d);
+  });
+  buttons();
+}
+$('fp').onchange=e=>{const files=[...e.target.files];e.target.value='';run('Abriendo…',async()=>{
+  const added=[];
+  for(const f of files){
+    const k=nd++,color=COL[k%COL.length],name='Doc '+(k+1)+': '+f.name;
+    const bytes=new Uint8Array(await f.arrayBuffer());
+    const src=await PDFLib.PDFDocument.load(bytes);
+    const view=await pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
+    for(let n=1;n<=view.numPages;n++){
+      say('Cargando página '+n+' de '+view.numPages+'…');
+      const pg=await view.getPage(n),v=pg.getViewport({scale:1});
+      const vp=pg.getViewport({scale:260/v.width}),c=document.createElement('canvas');
+      c.width=vp.width;c.height=vp.height;
+      await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      added.push({color,name,src,view,i:n-1,rot:0,sel:false,img:c.toDataURL('image/jpeg',.7)});
+    }
+  }
+  const last=pages.map(p=>p.sel).lastIndexOf(true);
+  pages.splice(last<0?pages.length:last+1,0,...added);
+  draw();say('Se agregaron '+added.length+' páginas. Marca una para insertar el próximo PDF después de ella.');
+});};
+async function build(list,name){
+  await save(name,new Blob([await make(list)],{type:'application/pdf'}));
+}
+async function make(list){
+  const out=await PDFLib.PDFDocument.create();
+  for(const p of list){
+    const [c]=await out.copyPages(p.src,[p.i]);
+    c.setRotation(PDFLib.degrees((c.getRotation().angle+p.rot)%360));out.addPage(c);
+  }
+  return out.save();
+}
+$('split').onclick=()=>run('Dividiendo…',async()=>{
+  const marked=pages.some(p=>p.sel),parts=[[]];
+  pages.forEach((p,i)=>{
+    parts[parts.length-1].push(p);
+    if((!marked||p.sel)&&i<pages.length-1)parts.push([]);
+  });
+  if(parts.length<2){say('Para dividir, marca una página que no sea la última.');return;}
+  const zip=new JSZip();
+  for(let i=0;i<parts.length;i++)zip.file('parte-'+(i+1)+'.pdf',await make(parts[i]));
+  await save('pdf-dividido.zip',await zip.generateAsync({type:'blob'}));
+});
+$('save').onclick=()=>run('Creando PDF…',()=>build(pages,'editado.pdf'));
+$('cut').onclick=()=>run('Extrayendo…',()=>build(pages.filter(p=>p.sel),'extraido.pdf'));
+$('zipit').onclick=()=>run('Comprimiendo…',async()=>{
+  const before=(await make(pages)).length;
+  const out=await PDFLib.PDFDocument.create();
+  for(let n=0;n<pages.length;n++){
+    say('Comprimiendo página '+(n+1)+' de '+pages.length+'…');
+    const p=pages[n],pg=await p.view.getPage(p.i+1),rotation=(pg.rotate+p.rot)%360;
+    const size=pg.getViewport({scale:1,rotation});
+    const vp=pg.getViewport({scale:Math.min(1.5,2000/Math.max(size.width,size.height)),rotation});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const jpg=await out.embedJpg(c.toDataURL('image/jpeg',.6));
+    out.addPage([size.width,size.height]).drawImage(jpg,{x:0,y:0,width:size.width,height:size.height});
+    c.width=c.height=0;
+  }
+  const bytes=await out.save();
+  if(bytes.length>=before){say('Este PDF ya es liviano: comprimirlo no lo reduce.');return;}
+  const mb=x=>(x/1048576).toFixed(2)+' MB';
+  await save('comprimido.pdf',new Blob([bytes],{type:'application/pdf'}));
+  if($('st').textContent.startsWith('Archivo guardado'))say('Guardado: de '+mb(before)+' a '+mb(bytes.length));
+});
+$('word').onclick=()=>run('Convirtiendo a Word…',async()=>{
+  const sections=[];let found=false;
+  for(const p of pages){
+    const t=await (await p.view.getPage(p.i+1)).getTextContent();
+    let line='';const lines=[];
+    for(const it of t.items){line+=it.str;if(it.hasEOL){lines.push(line);line='';}}
+    lines.push(line);if(lines.join('').trim())found=true;
+    sections.push({children:lines.map(l=>new docx.Paragraph(l))});
+  }
+  if(!found){say('Este PDF no tiene texto seleccionable (parece escaneado), así que no se puede pasar a Word aquí.');return;}
+  await save('convertido.docx',await docx.Packer.toBlob(new docx.Document({sections})));
+});
+$('fw').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Convirtiendo a PDF…',async()=>{
+  const text=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  await textPdf([text],[595,842],'convertido.pdf');
+});};
+async function textPdf(blocks,[W,H],file){
+  const out=await PDFLib.PDFDocument.create(),font=await out.embedFont(PDFLib.StandardFonts.Helvetica);
+  const ok=new Set(font.getCharacterSet()),max=W-100;
+  let page,y;
+  const add=()=>{page=out.addPage([W,H]);y=H-52;};
+  const put=s=>{if(y<50)add();page.drawText(s,{x:50,y,size:11,font});y-=15;};
+  for(const text of blocks){
+  add();
+  for(const par of text.split('\n')){
+    let line='';
+    const clean=[...par.replace(/\t/g,' ')].map(c=>ok.has(c.codePointAt(0))?c:'?').join('');
+    for(let w of clean.split(' ')){
+      const next=line?line+' '+w:w;
+      if(font.widthOfTextAtSize(next,11)<=max){line=next;continue;}
+      if(line)put(line);
+      while(font.widthOfTextAtSize(w,11)>max){let k=w.length;while(font.widthOfTextAtSize(w.slice(0,k),11)>max)k--;put(w.slice(0,k));w=w.slice(k);}
+      line=w;
+    }
+    put(line);
+  }
+  }
+  await save(file,new Blob([await out.save()],{type:'application/pdf'}));
+}
+$('fs').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)run('Convirtiendo a PDF…',async()=>{
+  const zip=await JSZip.loadAsync(await f.arrayBuffer()),num=n=>+n.match(/(\d+)\.xml$/)[1];
+  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>num(a)-num(b));
+  if(!names.length)throw new Error('sin diapositivas');
+  const blocks=[];
+  for(const n of names){
+    const xml=new DOMParser().parseFromString(await zip.file(n).async('string'),'application/xml');
+    blocks.push([...xml.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).join('\n'));
+  }
+  await textPdf(blocks,[842,474],'presentacion.pdf');
+});};
+$('ppt').onclick=()=>run('Convirtiendo a PowerPoint…',async()=>{
+  const deck=new PptxGenJS();let W,H;
+  for(let n=0;n<pages.length;n++){
+    say('Preparando diapositiva '+(n+1)+' de '+pages.length+'…');
+    const p=pages[n],pg=await p.view.getPage(p.i+1),rotation=(pg.rotate+p.rot)%360;
+    const s=pg.getViewport({scale:1,rotation});
+    if(!n){W=10;H=10*s.height/s.width;deck.defineLayout({name:'PDF',width:W,height:H});deck.layout='PDF';}
+    const vp=pg.getViewport({scale:1600/Math.max(s.width,s.height),rotation});
+    const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+    await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    const k=Math.min(W/s.width,H/s.height),w=s.width*k,h=s.height*k;
+    deck.addSlide().addImage({data:c.toDataURL('image/jpeg',.85),x:(W-w)/2,y:(H-h)/2,w,h});
+    c.width=c.height=0;
+  }
+  await save('convertido.pptx',await deck.write({outputType:'blob'}));
+});
+</script></body></html>

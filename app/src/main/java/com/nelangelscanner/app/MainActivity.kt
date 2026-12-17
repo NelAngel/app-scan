@@ -1,5 +1,6 @@
 package com.nelangelscanner.app
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -58,6 +60,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ScannerApp(vm: ScannerViewModel = viewModel()) {
+    val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm.message) {
         val text = vm.message
@@ -82,7 +85,8 @@ private fun ScannerApp(vm: ScannerViewModel = viewModel()) {
                         onScanDocument = { vm.startSession(ScanMode.DOCUMENT); vm.go(Screen.CAMERA) },
                         onScanId = { vm.startSession(ScanMode.ID_CARD); vm.go(Screen.CAMERA) },
                         onImages = { vm.startSession(ScanMode.IMAGES); picker.launch("image/*") },
-                        onDocuments = { vm.refreshDocuments(); vm.go(Screen.DOCUMENTS) }
+                        onDocuments = { vm.refreshDocuments(); vm.go(Screen.DOCUMENTS) },
+                        onPdfTools = { context.startActivity(Intent(context, PdfToolsActivity::class.java)) }
                     )
                     Screen.CAMERA -> CameraScreen(vm, onOpenGallery = { picker.launch("image/*") })
                     Screen.REVIEW -> ReviewScreen(

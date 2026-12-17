@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -42,7 +43,8 @@ fun HomeScreen(
     onScanDocument: () -> Unit,
     onScanId: () -> Unit,
     onImages: () -> Unit,
-    onDocuments: () -> Unit
+    onDocuments: () -> Unit,
+    onPdfTools: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -61,8 +63,8 @@ fun HomeScreen(
                 Icon(Icons.Default.DocumentScanner, contentDescription = null, tint = Palette.Ink, modifier = Modifier.size(26.dp))
             }
             Column {
-                Text("SERVICIOS DIGITALES LYGANE", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Digitaliza sin conexión", color = Palette.Muted, fontSize = 12.sp)
+                Text("SD LYGANE SCAM", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text("Escáner y herramientas PDF sin conexión", color = Palette.Muted, fontSize = 12.sp)
             }
         }
 
@@ -113,7 +115,7 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToolTile(Icons.Default.PictureAsPdf, "Imágenes a PDF", "Desde la galería", onImages, Modifier.weight(1f))
+            ToolTile(Icons.Default.PhotoLibrary, "Imágenes a PDF", "Desde la galería", onImages, Modifier.weight(1f))
             ToolTile(
                 Icons.Default.Folder,
                 "Mis archivos",
@@ -122,6 +124,14 @@ fun HomeScreen(
                 Modifier.weight(1f)
             )
         }
+        Spacer(Modifier.height(12.dp))
+        ToolTile(
+            Icons.Default.PictureAsPdf,
+            "Herramientas PDF",
+            "Unir, dividir, comprimir y convertir",
+            onPdfTools,
+            Modifier.fillMaxWidth()
+        )
 
         Spacer(Modifier.height(26.dp))
         SectionLabel("CONSEJOS")
