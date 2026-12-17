@@ -65,9 +65,8 @@ object ImageOps {
         return dist < 0.12f && ratio in 0.55f..1.7f
     }
 
-    /** Usa lo detectado si encaja con la guía; si no, el propio recuadro guía. */
-    fun snapToGuide(detected: List<Corner>?, guide: List<Corner>): List<Corner> =
-        if (detected != null && matchesGuide(detected, guide)) detected else guide
+    /** En modo DNI el recorte se basa siempre en el recuadro guía, no en otro rectángulo detectado. */
+    fun snapToGuide(detected: List<Corner>?, guide: List<Corner>): List<Corner> = guide
 
     private fun centroid(c: List<Corner>) = Corner(c.sumOf { it.x.toDouble() }.toFloat() / c.size, c.sumOf { it.y.toDouble() }.toFloat() / c.size)
 

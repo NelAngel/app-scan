@@ -101,7 +101,7 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
         ImageOps.saveJpeg(limited, file, 92)
         val corners = when {
             mode == ScanMode.IMAGES -> ImageOps.FULL_CORNERS
-            guide != null -> ImageOps.snapToGuide(ImageOps.detectCorners(limited), guide)
+            guide != null -> guide
             detect -> ImageOps.detectCorners(limited) ?: ImageOps.DEFAULT_CORNERS
             else -> ImageOps.DEFAULT_CORNERS
         }
@@ -168,6 +168,11 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
 
     fun redetect(index: Int) {
         val page = pages.getOrNull(index) ?: return
+        // En modo DNI el recorte siempre respeta el recuadro guía, sin buscar bordes.
+        if (mode == ScanMode.ID_CARD) {
+            updatePage(index) { it.copy(corners = ImageOps.ID_GUIDE) }
+            return
+        }
         viewModelScope.launch {
             val corners: List<Corner>? = withContext(Dispatchers.Default) {
                 ImageOps.decodeFile(page.file, 700)?.let { bmp ->
